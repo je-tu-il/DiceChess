@@ -13,10 +13,10 @@ export default function Scene3D() {
       style={{ background: 'transparent' }}
     >
       {/* Lighting */}
-      <ambientLight intensity={0.4} color="#c8c0ff" />
+      <ambientLight intensity={0.45} color="#cbd5e1" />
       <directionalLight
         position={[8, 12, 5]}
-        intensity={1.2}
+        intensity={1.25}
         color="#ffffff"
         castShadow
         shadow-mapSize-width={2048}
@@ -31,12 +31,12 @@ export default function Scene3D() {
       <directionalLight
         position={[-5, 8, -3]}
         intensity={0.4}
-        color="#8b7bff"
+        color="#4ade80"
       />
-      <pointLight position={[0, 10, 0]} intensity={0.3} color="#ff6b9d" />
+      <pointLight position={[0, 10, 0]} intensity={0.35} color="#f59e0b" />
 
       {/* Fog */}
-      <fog attach="fog" args={['#0a0a0f', 15, 40]} />
+      <fog attach="fog" args={['#0f172a', 15, 40]} />
 
       {/* Die with animation (no physics) */}
       <AnimatedDie />

@@ -14,19 +14,19 @@ const PIECE_SYMBOLS = {
 const COLORS = {
   lightSquare: '#e8dcc8',
   darkSquare: '#7b6b5a',
-  lightSquareHL: '#c8b8ff',
-  darkSquareHL: '#8b7bcc',
-  selectedLight: '#ffb0c8',
-  selectedDark: '#cc7090',
-  legalDot: 'rgba(108, 99, 255, 0.45)',
-  legalCapture: 'rgba(255, 107, 157, 0.55)',
-  lastMoveLight: 'rgba(255, 255, 100, 0.3)',
-  lastMoveDark: 'rgba(255, 255, 100, 0.2)',
-  border: '#6c63ff',
-  activeBorder: '#ff6b9d',
-  labelText: '#a0a0b8',
-  faceLabel: 'rgba(108, 99, 255, 0.9)',
-  checkSquare: 'rgba(255, 60, 60, 0.6)',
+  lightSquareHL: '#bbf7d0',
+  darkSquareHL: '#166534',
+  selectedLight: '#fde68a',
+  selectedDark: '#d97706',
+  legalDot: 'rgba(21, 128, 61, 0.65)',
+  legalCapture: 'rgba(220, 38, 38, 0.72)',
+  lastMoveLight: 'rgba(245, 158, 11, 0.3)',
+  lastMoveDark: 'rgba(245, 158, 11, 0.25)',
+  border: '#15803d',
+  activeBorder: '#f59e0b',
+  labelText: '#94a3b8',
+  faceLabel: 'rgba(15, 23, 42, 0.85)',
+  checkSquare: 'rgba(220, 38, 38, 0.65)',
 };
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -213,12 +213,12 @@ export function drawChessboard(ctx, size, fen, faceIndex, options = {}) {
   const lbw = metrics.width + labelPad * 2;
   const lbh = labelSize + labelPad * 1.5;
 
-  ctx.fillStyle = isActive ? COLORS.activeBorder : 'rgba(20, 20, 35, 0.7)';
+  ctx.fillStyle = isActive ? COLORS.activeBorder : 'rgba(15, 23, 42, 0.82)';
   ctx.beginPath();
   ctx.roundRect(labelPad, labelPad, lbw, lbh, 4);
   ctx.fill();
 
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = isActive ? '#0f172a' : '#f8fafc';
   ctx.fillText(labelText, labelPad * 2, labelPad * 1.3);
 
   // Active border glow
@@ -228,7 +228,7 @@ export function drawChessboard(ctx, size, fen, faceIndex, options = {}) {
     ctx.strokeRect(2, 2, size - 4, size - 4);
 
     // Inner glow
-    ctx.strokeStyle = 'rgba(255, 107, 157, 0.3)';
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.3)';
     ctx.lineWidth = 8;
     ctx.strokeRect(4, 4, size - 8, size - 8);
   }

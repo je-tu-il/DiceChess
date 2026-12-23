@@ -15,8 +15,11 @@ export default function App() {
 
   if (!imagesLoaded) {
     return (
-      <div style={{ width: '100vw', height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', color: '#fff' }}>
-        Loading Assets...
+      <div className="loading-screen" role="status" aria-live="polite">
+        <div className="loading-card">
+          <div className="loading-spinner" aria-hidden="true" />
+          <p className="loading-text">Loading DiceChess assets...</p>
+        </div>
       </div>
     );
   }

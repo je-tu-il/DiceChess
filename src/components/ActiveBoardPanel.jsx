@@ -7,19 +7,22 @@ const BOARD_SIZE = 480;
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
-const PROMOTION_PIECES_WHITE = [
-  { piece: 'q', symbol: '♕' },
-  { piece: 'r', symbol: '♖' },
-  { piece: 'b', symbol: '♗' },
-  { piece: 'n', symbol: '♘' },
+const PROMOTION_PIECES = [
+  { piece: 'q', name: 'Queen' },
+  { piece: 'r', name: 'Rook' },
+  { piece: 'b', name: 'Bishop' },
+  { piece: 'n', name: 'Knight' },
 ];
 
-const PROMOTION_PIECES_BLACK = [
-  { piece: 'q', symbol: '♛' },
-  { piece: 'r', symbol: '♜' },
-  { piece: 'b', symbol: '♝' },
-  { piece: 'n', symbol: '♞' },
-];
+function CubeSmallIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+      <polyline points="3.29 7 12 12 20.71 7" />
+      <line x1="12" y1="22" x2="12" y2="12" />
+    </svg>
+  );
+}
 
 export default function ActiveBoardPanel() {
   const canvasRef = useRef(null);
@@ -38,12 +41,13 @@ export default function ActiveBoardPanel() {
   const promoteAndMove = useGameStore((s) => s.promoteAndMove);
   const handleResign = useGameStore((s) => s.handleResign);
   const setGameOverMsg = useGameStore((s) => s.setGameOverMsg);
+  const setViewedFace = useGameStore((s) => s.setViewedFace);
   const myColor = useGameStore((s) => s.myColor);
 
   // Determine which FEN to show
   let fen = viewedFace !== null ? games[viewedFace] : null;
   const history = viewedFace !== null ? moveHistory[viewedFace] : [];
-  
+
   if (viewedFace !== null && viewMoveIndex[viewedFace] !== -1) {
     const chess = new Chess();
     const movesToPlay = history.slice(0, viewMoveIndex[viewedFace] + 1);
@@ -109,7 +113,7 @@ export default function ActiveBoardPanel() {
       const square = FILES[col] + RANKS[row];
       selectSquare(square);
     },
-    [phase, topFace, viewedFace, viewMoveIndex, fen, selectSquare, gameMode, myColor]
+    [phase, topFace, viewedFace, viewMoveIndex, boardStatus, fen, selectSquare, gameMode, myColor]
   );
 
   if (viewedFace === null || fen === null) return null;
@@ -130,33 +134,41 @@ export default function ActiveBoardPanel() {
   // Status text
   const getStatusText = () => {
     if (viewMoveIndex[viewedFace] !== -1) return 'Viewing History';
-    if (boardStatus[viewedFace] !== null) return `Board Finished: ${gameOverMessage}`;
-    if (viewedFace !== topFace) return 'Viewing Board (Not active)';
+    if (boardStatus[viewedFace] !== null) return `Finished: ${gameOverMessage}`;
+    if (viewedFace !== topFace) return 'Viewing Board (Inactive)';
     if (isGameOver) return gameOverMessage;
     if (phase === 'BOT_TURN') return 'Bot is thinking...';
     if (phase === 'OPPONENT_TURN') return 'Opponent is thinking...';
     if (phase === 'PLAYER_TURN') {
       if (gameMode === 'local') {
-        return turn === 'w' ? 'Player 1 (White) — click a piece' : 'Player 2 (Black) — click a piece';
+        return turn === 'w' ? 'Player 1 (White) — select a piece' : 'Player 2 (Black) — select a piece';
       }
-      return 'Your turn — click a piece';
+      return 'Your turn — select a piece';
     }
     return '';
   };
 
-  // Promotion pieces based on turn color
-  const promotionPieces = turn === 'w' ? PROMOTION_PIECES_WHITE : PROMOTION_PIECES_BLACK;
-
   return (
     <div className="board-panel-backdrop" onClick={(e) => e.target === e.currentTarget && null}>
-      <div className="board-panel">
+      <section className="board-panel" aria-label={`Chessboard Face ${viewedFace + 1}`}>
         <div className="board-panel-header">
           <div className="board-panel-title">
-            Board <span className="face-badge">FACE {viewedFace + 1}</span>
-            {viewedFace !== topFace && <span style={{marginLeft: '10px', fontSize: '12px', color: '#ffb0c8'}}>(Inactive)</span>}
+            <span>Board</span>
+            <span className="face-badge">FACE {viewedFace + 1}</span>
+            {viewedFace !== topFace && <span className="inactive-badge">Inactive</span>}
           </div>
-          <div className="board-panel-status">
-            {getStatusText()}
+          <div className="board-panel-header-right">
+            <span className="board-panel-status">{getStatusText()}</span>
+            <button
+              type="button"
+              className="panel-die-btn"
+              onClick={() => setViewedFace(null)}
+              aria-label="Inspect 3D die"
+              title="Inspect 3D die"
+            >
+              <CubeSmallIcon />
+              <span>3D</span>
+            </button>
           </div>
         </div>
 
@@ -164,63 +176,81 @@ export default function ActiveBoardPanel() {
           <canvas
             ref={canvasRef}
             onClick={handleCanvasClick}
-            style={{ cursor: phase === 'PLAYER_TURN' && boardStatus[viewedFace] === null ? 'pointer' : 'default' }}
+            aria-label={`Interactive chessboard for Face ${viewedFace + 1}`}
+            style={{
+              cursor:
+                phase === 'PLAYER_TURN' &&
+                viewedFace === topFace &&
+                viewMoveIndex[viewedFace] === -1 &&
+                boardStatus[viewedFace] === null
+                  ? 'pointer'
+                  : 'default',
+            }}
           />
 
           {/* Game Over Overlay */}
           {boardStatus[viewedFace] !== null && (
             <div className="game-over-overlay">
-              <h3>Game Over</h3>
+              <h3>Board Finished</h3>
               <p>{gameOverMessage}</p>
             </div>
           )}
 
           {/* Promotion Dialog */}
           {promotionPending && (
-            <div className="promotion-dialog">
-              {promotionPieces.map(({ piece, symbol }) => (
-                <button
-                  key={piece}
-                  className="promotion-piece"
-                  onClick={() => promoteAndMove(piece)}
-                >
-                  {symbol}
-                </button>
-              ))}
+            <div className="promotion-dialog" role="dialog" aria-label="Choose pawn promotion piece">
+              <span className="promotion-title">Promote Pawn</span>
+              <div className="promotion-options">
+                {PROMOTION_PIECES.map(({ piece, name }) => (
+                  <button
+                    key={piece}
+                    type="button"
+                    className="promotion-piece"
+                    onClick={() => promoteAndMove(piece)}
+                    aria-label={`Promote to ${name}`}
+                    title={name}
+                  >
+                    <img src={`./pieces/${turn}${piece}.svg`} alt={name} />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
-        <div className="board-panel-info" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
+        <div className="board-panel-info">
+          <div className="turn-meta">
             <div className="turn-indicator">
-              <span className={`turn-dot ${turn === 'w' ? 'white' : 'black'}`} />
+              <span className={`turn-dot ${turn === 'w' ? 'white' : 'black'}`} aria-hidden="true" />
               <span>
                 {gameMode === 'local'
                   ? (turn === 'w' ? 'Player 1 (White)' : 'Player 2 (Black)')
-                  : (turn === 'w' ? 'White' : 'Black')
-                } to move
+                  : (turn === 'w' ? 'White' : 'Black')} to move
               </span>
             </div>
-            <span>Move {Math.ceil(history.length / 2) || 1}</span>
+            <span className="move-counter">Move {Math.ceil(history.length / 2) || 1}</span>
           </div>
-          
+
           {phase !== 'GAME_OVER' && boardStatus[viewedFace] === null && gameMode?.startsWith('online') && (
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button 
+            <div className="panel-actions">
+              <button
+                type="button"
+                className="btn-ghost-sm"
                 onClick={() => setGameOverMsg('Draw accepted!')}
-                style={{ background: '#333', color: 'white', border: '1px solid #555', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer' }}>
+              >
                 Propose Draw
               </button>
-              <button 
+              <button
+                type="button"
+                className="btn-danger-sm"
                 onClick={() => handleResign(true)}
-                style={{ background: '#ff4444', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer' }}>
+              >
                 Resign
               </button>
             </div>
           )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

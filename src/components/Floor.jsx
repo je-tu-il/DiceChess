@@ -14,11 +14,11 @@ export default function Floor() {
     const ctx = canvas.getContext('2d');
 
     // Background
-    ctx.fillStyle = '#12121a';
+    ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, 512, 512);
 
     // Grid lines
-    ctx.strokeStyle = 'rgba(108, 99, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(34, 197, 94, 0.09)';
     ctx.lineWidth = 1;
     const step = 32;
     for (let i = 0; i <= 512; i += step) {
@@ -33,7 +33,7 @@ export default function Floor() {
     }
 
     // Brighter center cross
-    ctx.strokeStyle = 'rgba(108, 99, 255, 0.15)';
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.18)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(256, 0);
@@ -60,9 +60,9 @@ export default function Floor() {
       <planeGeometry args={[40, 40]} />
       <meshStandardMaterial
         map={gridTexture}
-        color="#1a1a2e"
-        roughness={0.6}
-        metalness={0.3}
+        color="#16223b"
+        roughness={0.62}
+        metalness={0.28}
       />
     </mesh>
   );
